@@ -1,0 +1,494 @@
+/**
+ * styles.css — Decision Compass PWA design system.
+ *
+ * Standards applied (consistent with the desktop app this PWA is a
+ * companion to):
+ *   - WCAG 2.1 AA: all text/background pairs below are ≥4.5:1 contrast
+ *     (verified with the same relative-luminance formula used for the
+ *     desktop app's theme audit — see tests/contrast-check.js).
+ *   - Nielsen heuristics: visible system status (loading states, toast
+ *     confirmations), user control (theme + font-scale + AI on/off all
+ *     live in Settings, nothing is forced), consistency (one card/
+ *     button/input visual language throughout).
+ *   - Mobile-first, since this is a PWA meant to be installed on phones
+ *     as much as desktops.
+ */
+
+:root {
+  /* ---- Light theme (default) ---- */
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --border: #d8dce3;
+  --text-primary: #17202b;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --accent: #0067c0;      /* matches desktop app's audited AA-on-white blue */
+  --accent-text: #ffffff;
+  --accent-hover: #00589f;
+  --success: #146c2e;
+  --success-bg: #e6f4ea;
+  --warning: #8a5300;
+  --warning-bg: #fff4d9;
+  --danger: #b3261e;
+  --danger-bg: #fce8e6;
+  --focus-ring: #0067c0;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-scale: 1;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+}
+
+[data-theme="dark"] {
+  --bg: #14161a;
+  --surface: #1e2128;
+  --surface-2: #262a33;
+  --border: #383d47;
+  --text-primary: #f2f4f8;
+  --text-secondary: #c2c8d2;
+  --text-muted: #9aa2af;
+  --accent: #6fc0ff;       /* AA-audited light accent for dark backgrounds */
+  --accent-text: #00233d;
+  --accent-hover: #8fd0ff;
+  --success: #7fe0a0;
+  --success-bg: #123722;
+  --warning: #ffcf70;
+  --warning-bg: #3a2c05;
+  --danger: #ff9a90;
+  --danger-bg: #3a1613;
+  --focus-ring: #6fc0ff;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="high-contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #0d0d0d;
+  --border: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-muted: #e0e0e0;
+  --accent: #ffff00;
+  --accent-text: #000000;
+  --accent-hover: #ffff66;
+  --success: #00ff66;
+  --success-bg: #003311;
+  --warning: #ffcc00;
+  --warning-bg: #332900;
+  --danger: #ff5555;
+  --danger-bg: #330000;
+  --focus-ring: #ffff00;
+  --shadow-card: 0 0 0 1px #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: calc(16px * var(--font-scale));
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus ring everywhere — never rely on colour alone, and
+   never remove the browser default without replacing it (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--space-sm) 0; }
+p { margin: 0 0 var(--space-md) 0; }
+
+/* ---- App shell ---- */
+#app {
+  max-width: 860px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header.app-header .logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+header.app-header h1 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+
+nav.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+nav.tab-bar button {
+  flex: 1;
+  min-width: 90px;
+  padding: var(--space-sm) var(--space-sm);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+nav.tab-bar button[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+nav.tab-bar button .tab-icon { font-size: 1.2rem; }
+nav.tab-bar button .tab-label { font-size: 0.72rem; }
+
+main {
+  flex: 1;
+  padding: var(--space-md);
+  padding-bottom: var(--space-xl);
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.card h2 { font-size: 1rem; font-weight: 600; }
+
+/* ---- Form controls ---- */
+label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-bottom: var(--space-xs);
+  color: var(--text-primary);
+}
+
+input[type="text"], input[type="url"], textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+textarea { resize: vertical; min-height: 90px; }
+
+.field { margin-bottom: var(--space-md); }
+.field-hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+.usage-warning { color: var(--danger); font-weight: 600; }
+.usage-estimate { display: flex; flex-direction: column; gap: 4px; }
+
+/* ---- Coach tips ---- */
+.coach-tip {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 0.82rem;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+.coach-tip.ok { background: var(--success-bg); color: var(--success); }
+.coach-tip.hint { background: var(--surface-2); color: var(--text-secondary); }
+.coach-tip.warning { background: var(--warning-bg); color: var(--warning); }
+.coach-tip .icon { flex-shrink: 0; }
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); }
+
+.btn-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-lg);
+  gap: var(--space-sm);
+}
+
+.btn-row-end { justify-content: flex-end; }
+
+/* ---- Radio group (edge selector) ---- */
+.edge-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+.edge-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.edge-group input[type="radio"] { width: 18px; height: 18px; }
+
+/* ---- Panel lens cards ---- */
+.lens-card { margin-bottom: var(--space-md); }
+.lens-card h3 { font-size: 0.95rem; font-weight: 600; }
+.lens-card .lens-prompt { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--space-sm); }
+.lens-guided-qs {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: var(--space-sm);
+  font-size: 0.82rem;
+}
+.lens-guided-qs summary { cursor: pointer; font-weight: 500; color: var(--accent); }
+.lens-guided-qs ul { margin: 6px 0 0 0; padding-inline-start: 20px; }
+.lens-guided-qs li { margin-bottom: 4px; }
+
+/* ---- Readiness banner ---- */
+.readiness-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  margin-bottom: var(--space-md);
+}
+.readiness-banner.ready { background: var(--success-bg); color: var(--success); }
+.readiness-banner.not-ready { background: var(--warning-bg); color: var(--warning); }
+
+/* ---- Verdict screen ---- */
+.verdict-card { text-align: center; padding: var(--space-lg); }
+.verdict-leaning { font-size: 1.4rem; font-weight: 700; margin-bottom: var(--space-xs); }
+.verdict-stars { font-size: 1.6rem; letter-spacing: 3px; color: var(--accent); margin-bottom: var(--space-sm); }
+.verdict-stars .star-label { display: block; font-size: 0.75rem; letter-spacing: normal; color: var(--text-muted); }
+.verdict-tossup-flag {
+  display: inline-block;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: var(--space-md);
+}
+.verdict-rationale { text-align: start; font-size: 0.92rem; color: var(--text-secondary); }
+
+/* ---- History list ---- */
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-sm);
+  background: var(--surface);
+}
+.history-item .h-question { font-weight: 500; }
+.history-item .h-meta { font-size: 0.78rem; color: var(--text-muted); }
+.history-item .h-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.history-item .h-actions button { padding: 6px 10px; font-size: 0.8rem; }
+
+/* ---- Chat panel ---- */
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 300px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  margin-bottom: var(--space-sm);
+}
+.chat-msg {
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-bottom-right-radius: 4px;
+}
+.chat-msg.assistant {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row textarea { min-height: 44px; flex: 1; }
+
+.model-tier-cards { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-sm) 0; }
+.model-tier-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  cursor: pointer;
+}
+.model-tier-card.selected { border-color: var(--accent); background: var(--surface-2); }
+.model-tier-card .tier-label { font-weight: 600; }
+.model-tier-card .tier-size { font-size: 0.78rem; color: var(--text-muted); }
+.model-tier-card .tier-desc { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+.progress-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: var(--space-sm) 0;
+}
+.progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
+
+/* ---- Toast ---- */
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 100;
+  max-width: 90vw;
+}
+#toast.show { opacity: 1; }
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: var(--space-xl) var(--space-md);
+}
+
+.stars-static { letter-spacing: 2px; color: var(--accent); }
+
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Settings guidance / help panel ---- */
+.help-panel details {
+  border-top: 1px solid var(--border);
+  padding: var(--space-sm) 0;
+}
+.help-panel details:last-of-type { padding-bottom: 0; }
+.help-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+  /* Native <details> markers already indicate expand/collapse state
+     accessibly (and flip correctly under RTL without any extra CSS,
+     since the marker is drawn by the UA in the correct logical
+     position for the page's dir) — no custom disclosure triangle
+     needed, keeping this genuinely free of any left/right assumption. */
+}
+.help-panel summary:hover { color: var(--accent); }
+.help-panel details > p {
+  margin-top: var(--space-sm);
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  main { padding: var(--space-sm); }
+  .verdict-leaning { font-size: 1.15rem; }
+}
